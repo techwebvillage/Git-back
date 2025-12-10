@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git/GitHubでコードを元に戻す方法：完全版ガイド</title>
+    <!-- Tailwind CSSを読み込み -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 日本語のフォント設定 -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+JP:wght@100..900&display=swap');
+        body {
+            font-family: 'Noto Sans JP', 'Inter', sans-serif;
+            background-color: #f7f9fb;
+        }
+        .guide-card {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        .guide-card:hover {
+            transform: translateY(-2px);
+        }
+        .code-block {
+            background-color: #1e293b; /* Slate-800 */
+            color: #f8fafc; /* White */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: monospace;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <!-- ヘッダーセクション -->
+    <header class="max-w-4xl mx-auto mb-12 text-center">
+        <!-- font-semiboldを維持 (H1として階層を示すため) -->
+        <h1 class="text-4xl sm:text-5xl font-semibold text-gray-900 mb-4 tracking-tight">
+            Git/GitHubでコードを元に戻す方法：完全版ガイド
+        </h1>
+        <p class="text-xl text-gray-600">
+            あらゆる状況に対応！安全な操作から高度な履歴操作、データ救済まで網羅
+        </p>
+    </header>
+
+    <!-- メインコンテンツコンテナ -->
+    <main class="max-w-4xl mx-auto space-y-12">
+
+        <!-- イントロダクション -->
+        <section class="p-6 bg-white rounded-xl guide-card border-l-4 border-indigo-500">
+            <!-- font-semiboldを維持 (H2として階層を示すため) -->
+            <h2 class="text-2xl font-semibold text-indigo-700 mb-4">はじめに： Gitの「元に戻す」ための4つのステージ</h2>
+            <p class="text-gray-700 leading-relaxed mb-4">
+                Gitの取り消し操作は、変更がどの段階にあるかによって、使うべきコマンドと安全性が大きく異なります。このガイドでは、以下の4つのステージに基づき、適切なコマンドを紹介します。
+            </p>
+            <ol class="list-decimal list-inside space-y-2 text-gray-700 ml-4">
+                <!-- リスト内の太字表現 (**) を全て削除 -->
+                <li>STAGE 1: まだGitに記録していない（作業ディレクトリ/ステージング）</li>
+                <li>STAGE 2: ローカルリポジトリにコミットした（他人と共有していない）</li>
+                <li>STAGE 3: 複雑な履歴操作や失ったデータの救済（応用）</li>
+                <li>STAGE 4: GitHub (リモート) にプッシュして共有している</li>
+            </ol>
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-500 mb-2">Gitのワークフロー（作業、ステージ、リポジトリの関係）</p>
+                
+            </div>
+        </section>
+
+        <!-- STAGE 1: 未コミットの変更の操作 -->
+        <section class="p-6 bg-white rounded-xl guide-card">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-3">STAGE 1: 未コミットの変更を操作する</h2>
+            <p class="text-gray-700 mb-4">
+                ファイルを編集したものの、まだ `git commit` を実行していない段階での取り消し方法です。最も安全な操作です。
+            </p>
+
+            <div class="space-y-6">
+                <div class="p-4 border-l-4 border-blue-500 bg-blue-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-blue-700 mb-2">1.1. ステージングエリアから作業ディレクトリに戻す (`git reset <ファイル名>`)</h3>
+                    <p class="text-gray-700 mb-2">
+                        `git add` はしたが、コミットする前に「やっぱりちょっと待って」とステージングを取り消したい場合に使います。ファイルの内容自体は変更されません。
+                    </p>
+                    <div class="code-block">
+                        $ git reset &lt;ファイル名&gt; <span class="text-yellow-400"># ステージングを取り消し、作業ディレクトリに戻す</span><br>
+                        # またはステージング全体を取り消す場合は:<br>
+                        $ git reset
+                    </div>
+                </div>
+
+                <div class="p-4 border-l-4 border-green-500 bg-green-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-green-700 mb-2">1.2. 編集内容を完全に破棄する (`git restore <ファイル名>`)</h3>
+                    <p class="text-gray-700 mb-2">
+                        ファイルに加えた変更を、直前のコミット時の状態にまで完全に巻き戻し、編集内容を破棄します。
+                    </p>
+                    <p class="text-sm text-green-600 mb-2">💡 推奨: Git v2.23以降の最新の推奨コマンドです。</p>
+                    <div class="code-block">
+                        $ git restore &lt;ファイル名&gt; <span class="text-yellow-400"># 編集内容を破棄し、直前のコミットの状態に戻す</span><br>
+                        # 削除したファイル（Untracked Files）を元に戻すには使えません。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 2: コミットの取り消しと履歴の修正 (ローカル) -->
+        <section class="p-6 bg-white rounded-xl guide-card">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-3">STAGE 2: コミットの取り消しと履歴の修正 (ローカルのみ)</h2>
+            <p class="text-gray-700 mb-4">
+                ローカル環境で `git commit` はしたが、まだGitHubにプッシュしていない場合の操作です。`git revert`以外は履歴を書き換えるため、リモートプッシュ前限定です。
+            </p>
+
+            <div class="space-y-6">
+                <!-- 2.1. 直前のコミットの修正 (amend) -->
+                <div class="p-4 border-l-4 border-indigo-500 bg-indigo-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-indigo-700 mb-2">2.1. 直前のコミットを修正する (`git commit --amend`)</h3>
+                    <p class="text-gray-700 mb-2">
+                        コミットメッセージのタイポ修正や、「あれ、このファイル追加し忘れた！」という場合に、直前のコミットを上書きして修正できます。
+                    </p>
+                    <div class="code-block">
+                        # ステージングエリアに追加し忘れたファイルを追加<br>
+                        $ git add &lt;追加ファイル名&gt;<br>
+                        # 変更内容を前のコミットに統合し、メッセージを修正（エディタ起動）<br>
+                        $ git commit --amend
+                    </div>
+                </div>
+
+                <!-- 2.2. コミットを打ち消す (revert) -->
+                <div class="p-4 border-l-4 border-green-600 bg-green-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-green-700 mb-2">2.2. コミットを打ち消す：`git revert` (【推奨】安全な巻き戻し)</h3>
+                    <p class="text-gray-700 mb-2">
+                        問題のコミットを打ち消すための新しいコミットを作成します。元のコミットは履歴に残るため、リモートにプッシュした後でも唯一安全に使える方法です。
+                    </p>
+                    <div class="code-block">
+                        # 元に戻したいコミットのハッシュ値 (例: a1b2c3d4) を指定<br>
+                        $ git revert &lt;コミットハッシュ&gt;
+                    </div>
+                </div>
+
+                <!-- 2.3. コミットを削除する (reset) -->
+                <div class="p-4 border-l-4 border-red-600 bg-red-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-red-700 mb-2">2.3. コミットを削除する：`git reset` (【危険】履歴の書き換え)</h3>
+                    <p class="text-gray-700 mb-2">
+                        指定したコミット以降のコミット記録を履歴から削除します。未プッシュのローカルでのみ使いましょう。3つのモードがあります。
+                    </p>
+                    
+                    <div class="mt-4 mb-2 text-center">
+                        <p class="text-sm text-gray-500 mb-2">`git reset` の3つのモードの違い</p>
+                        
+                    </div>
+                    
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 ml-4">
+                        <!-- リスト内の太字表現 (**) を全て削除 -->
+                        <li>`--soft`: コミット記録を削除。変更内容はステージングエリアに残る。（コミットメッセージを書き換えたい時など）</li>
+                        <li>`--mixed` (デフォルト): コミット記録を削除。変更内容は作業ディレクトリに残る。（`git add`からやり直したい時）</li>
+                        <li>`--hard`: コミット記録を削除し、全ての変更内容も完全に破棄する。（すべてをなかったことにしたい時。最も危険）</li>
+                    </ul>
+                    <div class="code-block mt-4">
+                        # 1つ前のコミットに戻り、作業内容は残す場合<br>
+                        $ git reset --soft HEAD^
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 新しいセクション: コミットハッシュの確認方法 (補足) -->
+        <section class="p-6 bg-white rounded-xl guide-card border-l-4 border-gray-500">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-3">補足: コミットハッシュ値（ID）の確認方法</h2>
+            <p class="text-gray-700 mb-4">
+                `git revert` や `git reset` などの操作には、どのコミットを対象にするかを示す「コミットハッシュ値」が必要です。ハッシュ値は、コミットごとに一意に割り振られるIDです。
+            </p>
+
+            <div class="space-y-4">
+                <div class="p-4 border-l-4 border-gray-400 bg-gray-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-gray-700 mb-2">ハッシュ値と履歴の確認 (`git log`)</h3>
+                    <p class="text-gray-700 mb-2">
+                        ブランチの履歴と、各コミットのハッシュ値を確認する最も基本的なコマンドです。
+                    </p>
+                    <div class="code-block">
+                        # 履歴を詳細に表示する（ハッシュ値、作者、日時、メッセージなど）<br>
+                        $ git log
+                    </div>
+                </div>
+
+                <div class="p-4 border-l-4 border-gray-400 bg-gray-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-gray-700 mb-2">履歴を簡潔に表示する (`git log --oneline`)</h3>
+                    <p class="text-gray-700 mb-2">
+                        操作に使うハッシュ値をコピーする際には、このオプションを使うと、履歴が短縮ハッシュとメッセージの1行表示になり便利です。
+                    </p>
+                    
+                    <div class="code-block">
+                        # ハッシュ値とメッセージを1行にまとめて表示<br>
+                        $ git log --oneline<br><br>
+                        # グラフ表示やブランチ名も同時に確認する場合<br>
+                        $ git log --oneline --graph --all
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- STAGE 3: 複雑な履歴操作と救済 (応用) -->
+        <section class="p-6 bg-white rounded-xl guide-card border-l-4 border-teal-500">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-3">STAGE 3: 複雑な履歴操作と救済 (応用)</h2>
+            <p class="text-gray-700 mb-4">
+                プロジェクトの履歴をきれいにしたい場合や、誤って `reset --hard`などで消してしまった変更を復活させたい場合の高度なテクニックです。
+            </p>
+
+            <div class="space-y-6">
+                <!-- 3.1. 過去の特定の状態に戻る (checkout / restore) -->
+                <div class="p-4 border-l-4 border-blue-500 bg-blue-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-blue-700 mb-2">3.1. 特定のコミット状態のファイルを取得・確認する (`git checkout` または `git restore`)</h3>
+                    <p class="text-gray-700 mb-2">
+                        ブランチを移動させずに、過去の任意のコミットに記録されているファイルの状態を現在の作業ディレクトリに持ってきたい場合に使います。
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4 mb-4">
+                        <li>ファイル単位で過去の状態に戻す: 現在の編集内容を、過去のコミットの状態に上書きします。この方法は安全で、ブランチの履歴は変更されません。</li>
+                        <li>一時的にプロジェクト全体を確認する: ブランチから離れた状態（デタッチドHEAD）になり、過去のコミットの状態全体を確認できます。</li>
+                    </ul>
+                    <div class="code-block">
+                        # 1. 特定のコミット時点のファイルの状態を取得する（git restore推奨）<br>
+                        $ git restore --source=&lt;コミットハッシュ&gt; &lt;ファイル名&gt;<br><br>
+                        # 2. 過去のコミットの状態をプロジェクト全体で一時的に確認する（ブランチ全体を巻き戻さない）<br>
+                        $ git checkout &lt;コミットハッシュ&gt; <span class="text-yellow-400"># デタッチドHEAD状態になる</span><br>
+                        $ git checkout &lt;元のブランチ名&gt; <span class="text-yellow-400"># 元に戻る</span>
+                    </div>
+                </div>
+
+                <!-- 3.2. 複数のコミットを編集・統合・削除 (rebase -i) -->
+                <div class="p-4 border-l-4 border-purple-500 bg-purple-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-purple-700 mb-2">3.2. 複数のコミットを操作・削除する (`git rebase -i`)</h3>
+                    <p class="text-gray-700 mb-2">
+                        複数のコミットをまとめたり（squash）、コミットの順番を変えたり、不要なコミットを完全に削除したりする、強力な履歴編集ツールです。
+                    </p>
+                    <div class="mt-4 mb-2 text-center">
+                        <p class="text-sm text-gray-500 mb-2">`git rebase -i` による履歴の書き換え</p>
+                        
+                    </div>
+                    <div class="code-block">
+                        # 直近3つのコミットを操作する場合（HEADの3つ前まで）<br>
+                        $ git rebase -i HEAD~3
+                    </div>
+                </div>
+
+                <!-- 3.3. 誤って削除した変更を救済 (reflog) -->
+                <div class="p-4 border-l-4 border-orange-500 bg-orange-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-orange-700 mb-2">3.3. 誤って削除した変更を救済する (`git reflog`)</h3>
+                    <p class="text-gray-700 mb-2">
+                        `git reset --hard`などでコミットを消してしまっても諦めないで！ `git reflog`は、ブランチのHEADが移動した履歴（過去に参照していたコミット）を全て記録しています。
+                    </p>
+                    <div class="mt-4 mb-2 text-center">
+                        <p class="text-sm text-gray-500 mb-2">`git reflog` の仕組みと失われたコミットの復元</p>
+                        
+                    </div>
+                    <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                        <li>使い方: `git reflog` で履歴を確認し、復活させたい時点のハッシュ値を見つけます。</li>
+                        <li>復元: `git reset --hard <見つけたハッシュ>` を実行すれば、その時点の状態に戻れます。</li>
+                    </ul>
+                    <div class="code-block mt-4">
+                        # 1. HEADの移動履歴を表示し、復活させたいハッシュを見つける<br>
+                        $ git reflog<br>
+                        # 2. そのハッシュを使って強制的にHEADを戻す<br>
+                        $ git reset --hard HEAD@{3} <span class="text-yellow-400"># 例: 3つ前の状態に戻す</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 4: リモートリポジトリ (GitHub) の操作 -->
+        <section class="p-6 bg-white rounded-xl guide-card border-l-4 border-pink-500">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-3">STAGE 4: リモートリポジトリ (GitHub) の変更を元に戻す</h2>
+            <p class="text-gray-700 mb-4">
+                リモートにプッシュした変更は、他の開発者と共有されているため、履歴を書き換える操作は基本的に禁止です。
+            </p>
+
+            <div class="space-y-6">
+                <!-- 4.1. 標準的な安全な取り消し (revert) -->
+                <div class="p-4 border-l-4 border-green-600 bg-green-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-green-700 mb-2">4.1. 標準的な安全な取り消し：`git revert`</h3>
+                    <p class="text-gray-700 mb-2">
+                        リモートに公開済みのコミットを無効化する唯一安全な方法です。ローカルで `git revert` を実行し、その打ち消しコミットを `git push` でリモートに反映させます。
+                    </p>
+                    <div class="code-block">
+                        # 1. ローカルで打ち消しコミットを作成<br>
+                        $ git revert &lt;コミットハッシュ&gt;<br>
+                        # 2. それをGitHubにプッシュ<br>
+                        $ git push origin &lt;ブランチ名&gt;
+                    </div>
+                </div>
+
+                <!-- 4.2. GitHub UIでのPRマージの取り消し -->
+                <div class="p-4 border-l-4 border-teal-500 bg-teal-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-teal-700 mb-2">4.2. GitHub UIでPull Requestのマージを取り消す</h3>
+                    <p class="text-gray-700 mb-2">
+                        GitHub上でマージしたPull Request（PR）は、PRの画面から「Revert」ボタンを押すだけで、自動的に元のコミットを打ち消す新しいPRを作成できます。
+                    </p>
+                    <p class="text-sm text-teal-600">💡 補足: これは内部的に `git revert` と同じ仕組みで、履歴を安全に保ちます。</p>
+                </div>
+
+                <!-- 4.3. 強制プッシュ (push -f) -->
+                <div class="p-4 border-l-4 border-red-600 bg-red-50 rounded-md">
+                    <h3 class="font-semibold text-xl text-red-700 mb-2">4.3. 強制プッシュ：`git push -f` (【絶対禁止】共同作業時)</h3>
+                    <p class="text-gray-700 mb-4">
+                        `git reset --hard` や `git rebase -i` でローカルの履歴を書き換えた後、リモートの履歴も無理やり上書きしたい場合に使います。
+                    </p>
+                    <p class="text-sm text-red-700 p-3 bg-red-100 rounded-lg">
+                        🚨 最終警告：共同作業者がいるブランチでこのコマンドを実行してはいけません。必ず他のメンバーに相談し、同意を得てから、やむを得ない場合にのみ使用してください。
+                    </p>
+                    <div class="code-block">
+                        # リモートの履歴をローカルの履歴で強制的に上書きする<br>
+                        $ git push --force origin &lt;ブランチ名&gt;<br>
+                        # 短縮形 (推奨: `--force-with-lease`の方がより安全です)<br>
+                        $ git push -f
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- まとめ -->
+        <section class="p-6 bg-indigo-50 rounded-xl guide-card">
+            <h2 class="text-2xl font-semibold text-indigo-700 mb-3">まとめ：状況別コマンド選択フロー</h2>
+            <ul class="list-disc list-inside space-y-3 text-gray-700 ml-4">
+                <li>編集内容を捨てる（コミット前）：
+                    <span class="font-mono text-sm bg-gray-200 p-1 rounded">git restore &lt;ファイル名&gt;</span></li>
+                <li>ローカルの直前コミットを修正（メッセージやファイル追加）：
+                    <span class="font-mono text-sm bg-gray-200 p-1 rounded">git commit --amend</span></li>
+                <li>ローカルコミットを取り消し（未プッシュ）：
+                    <span class="font-mono text-sm bg-gray-200 p-1 rounded">git reset --soft</span> または <span class="font-mono text-sm bg-gray-200 p-1 rounded">--hard</span></li>
+                <li>特定のコミットの状態をファイル単位で取得する：
+                    <span class="font-mono text-sm bg-blue-200 p-1 rounded">git restore --source=&lt;ハッシュ&gt; &lt;ファイル名&gt;</span></li>
+                <li>GitHubにプッシュ済みのコミットを取り消す：
+                    <span class="font-mono text-sm bg-green-200 p-1 rounded">git revert &lt;コミットハッシュ&gt;</span> (最も安全な選択)</li>
+                <li>誤って `reset --hard` したデータを復元したい：
+                    <span class="font-mono text-sm bg-orange-200 p-1 rounded">git reflog</span> で履歴を確認</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="max-w-4xl mx-auto mt-12 pt-6 border-t border-gray-300 text-center text-gray-500 text-sm">
+        &copy; TechVillage.
+    </footer>
+
+</body>
+</html>
